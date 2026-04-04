@@ -1,0 +1,1 @@
+-- Placeholder staging model for public MAL user list data.

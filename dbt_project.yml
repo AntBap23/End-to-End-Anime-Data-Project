@@ -1,0 +1,18 @@
+name: anime_data_platform
+version: "1.0"
+config-version: 2
+
+profile: anime_data_platform
+
+model-paths: ["dbt/models"]
+seed-paths: ["dbt/seeds"]
+snapshot-paths: ["dbt/snapshots"]
+macro-paths: ["dbt/macros"]
+test-paths: ["dbt/tests"]
+
+models:
+  anime_data_platform:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

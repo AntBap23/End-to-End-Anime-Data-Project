@@ -1,0 +1,8 @@
+version: 2
+
+models:
+  - name: mart_ds_anime_features
+    description: Placeholder data science feature model for anime metadata.
+
+  - name: mart_ds_public_user_features
+    description: Placeholder data science feature model for public user-level data.

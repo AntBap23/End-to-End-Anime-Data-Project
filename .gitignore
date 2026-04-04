@@ -136,6 +136,7 @@ celerybeat.pid
 
 # Environments
 .env
+.env.*
 .envrc
 .venv
 env/
@@ -143,6 +144,7 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+anime_analysis_env/
 
 # Spyder project settings
 .spyderproject
@@ -210,3 +212,36 @@ __marimo__/
 #other 
 notes.txt
 rating.csv
+
+# Project data outputs
+data/bronze/*
+!data/bronze/.gitkeep
+!data/bronze/anime/
+!data/bronze/users/
+data/bronze/anime/*
+!data/bronze/anime/.gitkeep
+data/bronze/users/*
+!data/bronze/users/.gitkeep
+data/silver/*
+!data/silver/.gitkeep
+data/gold/*
+!data/gold/.gitkeep
+data/external/*
+!data/external/.gitkeep
+data/crawl_state/*
+!data/crawl_state/.gitkeep
+local/raw/*
+!local/raw/.gitkeep
+local/silver/*
+!local/silver/.gitkeep
+local/private/*
+!local/private/.gitkeep
+local/gold/*
+!local/gold/.gitkeep
+local/gold/data_science/*
+!local/gold/data_science/.gitkeep
+local/gold/marketing/*
+!local/gold/marketing/.gitkeep
+
+# Local tooling
+.DS_Store

@@ -1,0 +1,1 @@
+-- Placeholder query for marketing-facing anime catalog analysis.

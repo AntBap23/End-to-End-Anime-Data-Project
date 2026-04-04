@@ -1,0 +1,11 @@
+project:
+  name: anime-data-platform
+  domain: anime
+
+storage:
+  bronze_root: data/bronze
+  silver_root: data/silver
+  gold_root: data/gold
+
+runtime:
+  log_level: INFO

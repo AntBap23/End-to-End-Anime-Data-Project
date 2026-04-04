@@ -1,0 +1,1 @@
+"""Public MyAnimeList crawling package."""

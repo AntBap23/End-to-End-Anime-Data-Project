@@ -1,0 +1,5 @@
+version: 2
+
+models:
+  - name: mart_marketing_anime_catalog
+    description: Placeholder marketing mart for anime catalog analysis.

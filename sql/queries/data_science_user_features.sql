@@ -1,0 +1,1 @@
+-- Placeholder query for data science user feature generation.

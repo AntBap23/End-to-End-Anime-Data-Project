@@ -1,0 +1,1 @@
+-- Placeholder staging model for official MAL anime metadata.

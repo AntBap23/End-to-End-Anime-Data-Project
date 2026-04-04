@@ -1,0 +1,1 @@
+-- Placeholder DDL for public MAL user crawl tables.

@@ -1,191 +1,180 @@
-# 🎌 Anime Data Analysis Dashboard
+# End-to-End Anime Data Platform
 
-A comprehensive Streamlit web application for analyzing anime data with interactive visualizations and insights.
+Cloud-oriented end-to-end data engineering project for ingesting, storing, modeling, and serving anime data from MyAnimeList.
 
-## 📊 Features
+The project now follows a split-source strategy:
 
-- **Interactive Dashboard**: Beautiful, responsive web interface
-- **Genre Analysis**: Explore popular genres and their ratings
-- **Rating Analysis**: Distribution and statistics of anime ratings
-- **Type Distribution**: Analysis of different anime formats (TV, Movie, OVA, etc.)
-- **Correlation Analysis**: Relationships between popularity and ratings
-- **Key Insights**: Actionable insights and recommendations
+- `anime metadata`: official MyAnimeList API
+- `user data`: separate public MyAnimeList web crawl
 
-## 🚀 Quick Start
+That separation is intentional. The official API is the clean path for anime metadata, while user-domain collection is treated as a distinct crawl workflow with its own operational considerations.
 
-### Option 1: Automated Setup (Recommended)
+## Project Goals
 
-#### Windows Users:
+- ingest anime metadata from the official MyAnimeList API
+- crawl public MyAnimeList user-facing pages for user-domain data
+- crawl public MyAnimeList review pages for user-generated review data
+- land raw extracts in a bronze layer
+- standardize data into silver models
+- prepare gold datasets for analytics and downstream consumption
+- create analytics-ready datasets for teams like marketing, product, BI, and data science
+- support future machine learning feature development and dashboarding use cases
+- keep the project ready for cloud storage, orchestration, and infrastructure-as-code
+
+## Recommended Initial Cloud Pattern
+
+For a practical first version, this is the stack I recommend:
+
+- object storage: GCS
+- warehouse: BigQuery
+- orchestration: Prefect or Airflow later
+- transforms: SQL plus lightweight Python
+- secrets: environment variables locally, secret manager in cloud
+
+For now, local validation lands raw artifacts into `data/bronze/` using the same path conventions we will later use in GCS.
+
+## Repository Layout
+
+```text
+.
+├── configs/
+│   ├── base.yml
+│   ├── environments/
+│   │   └── dev.yml
+│   └── sources/
+│       └── myanimelist.yml
+├── data/
+│   ├── bronze/
+│   │   ├── anime/
+│   │   └── users/
+│   ├── silver/
+│   ├── gold/
+│   └── external/
+├── docs/
+│   ├── architecture.md
+│   ├── cloud_ingestion_strategy.md
+│   └── roadmap.md
+├── infrastructure/
+│   └── terraform/
+│       ├── envs/
+│       └── modules/
+├── local/                      # Local scratch space and private notes only
+├── notebooks/
+├── scripts/
+│   ├── run_local_mal_pipeline.py
+│   └── run_local_public_mal_user_crawl.py
+│   └── run_public_mal_batch_collector.py
+├── sql/
+│   ├── ddl/
+│   └── queries/
+├── src/anime_data_platform/
+│   ├── models/
+│   ├── orchestration/
+│   ├── pipelines/
+│   │   └── ingestion/
+│   ├── sources/
+│   │   ├── myanimelist/
+│   │   └── public_mal/
+│   ├── storage/
+│   ├── transforms/
+│   └── utils/
+├── tests/
+│   └── unit/
+├── .env.example
+├── Makefile
+└── pyproject.toml
+```
+
+## Current Focus
+
+This repo currently provides:
+
+- a production-style folder layout
+- a runnable official MAL anime metadata extraction path across multiple ranking slices
+- a separate public-user crawl scaffold for MAL user pages
+- raw public review ingestion from MAL review listings
+- resumable batch collection scaffolding for larger-scale public crawling
+- bronze-style raw object landing patterns for local and future GCS ingestion
+- MAL-specific flattening logic for broad anime metadata
+- storage abstractions for local testing and future cloud landing
+
+## Ingestion Tracks
+
+### Official MAL Anime Metadata
+
+Current official anime metadata coverage includes:
+
+- titles and alternative titles
+- synopsis and background
+- score, rank, popularity, and member counts
+- episode counts, duration, source, rating, and airing status
+- media type such as tv, movie, ova, ona, and special
+- genres, studios, pictures, related anime, and recommendations
+- list status counts such as watching, completed, dropped, and plan to watch
+
+### Public MAL User Crawl
+
+The public crawler is a separate track intended for:
+
+- public user profile pages
+- public user anime list pages
+- public anime review pages
+- later expansion into richer user-level parsing
+
+This path should be treated carefully because public page structure and access patterns can change over time.
+
+Current collector capabilities:
+
+- public username discovery from review pages and forum pages
+- paginated user list ingestion through public `load.json` endpoints
+- multi-page review harvesting
+- SQLite-backed crawl state for resume, dedupe, and failure tracking
+
+## Planned Core Entities
+
+- anime
+- anime_genres
+- anime_studios
+- anime_pictures
+- anime_related
+- anime_recommendations
+- public_user_profiles
+- public_user_animelists
+- public_reviews
+
+## Planned Downstream Products
+
+- `gold.marketing_anime_catalog` for content mix, score bands, and promotional analysis
+- `gold.ds_anime_features` for model training and feature exploration
+- future user-level feature tables for data science once the public crawl model is expanded
+- future review-aware feature tables using `username + anime_id`
+
+## Near-Term Build Plan
+
+1. Expand the official MAL anime pull with deeper pagination and broader coverage.
+2. Flesh out the public MAL crawler into richer user-profile, user-list, and review extraction.
+3. Switch the raw landing backend from local bronze paths to GCS object storage.
+4. Load normalized silver and gold outputs into the warehouse.
+5. Add orchestration and deployment paths.
+
+## Local Setup
+
 ```bash
-# Double-click the run_app.bat file or run:
-run_app.bat
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+cp .env.example .env
+python scripts/run_local_mal_pipeline.py --limit 100
+python scripts/run_local_public_mal_user_crawl.py some_username --review-pages 2
+python scripts/run_public_mal_batch_collector.py --max-users 100 --max-offsets-per-user 5 --review-pages 5
+make test
 ```
 
-#### Unix/Linux/Mac Users:
-```bash
-# Make the script executable and run:
-chmod +x run_app.sh
-./run_app.sh
-```
+## Notes
 
-### Option 2: Manual Setup
-
-1. **Clone or download this repository**
-2. **Create a virtual environment**:
-   ```bash
-   python -m venv anime_analysis_env
-   ```
-
-3. **Activate the virtual environment**:
-   - Windows: `anime_analysis_env\Scripts\activate`
-   - Unix/Linux/Mac: `source anime_analysis_env/bin/activate`
-
-4. **Install dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-5. **Run the Streamlit app**:
-   ```bash
-   streamlit run app.py
-   ```
-
-6. **Open your browser** and go to: `http://localhost:8501`
-
-## 📋 Requirements
-
-- Python 3.7 or higher
-- Internet connection (for first-time dependency installation)
-
-## 📦 Dependencies
-
-- `streamlit` - Web application framework
-- `pandas` - Data manipulation and analysis
-- `numpy` - Numerical computing
-- `matplotlib` - Basic plotting
-- `seaborn` - Statistical data visualization
-- `plotly` - Interactive plots
-- `scikit-learn` - Machine learning utilities
-
-## 🎯 Dashboard Sections
-
-### 🏠 Overview
-- Dataset statistics and metrics
-- Data preview and information
-- Missing value analysis
-
-### 📈 Genre Analysis
-- Top genres by popularity
-- Genre rating correlations
-- Interactive bar charts and insights
-
-### ⭐ Rating Analysis
-- Rating distribution histogram
-- Top-rated anime list
-- Rating statistics by type
-
-### 📊 Type Distribution
-- Anime format distribution
-- Interactive pie and bar charts
-- Type-specific statistics
-
-### 🔍 Correlation Analysis
-- Members vs Rating correlation
-- Correlation heatmap
-- Statistical insights
-
-### 💡 Key Insights
-- Actionable business insights
-- Market recommendations
-- Summary statistics
-
-## 🛠️ Customization
-
-### Adding New Visualizations
-1. Add your analysis code to the appropriate section in `app.py`
-2. Use Plotly for interactive charts
-3. Follow the existing code structure and styling
-
-### Modifying Styling
-- Edit the CSS in the `st.markdown()` section
-- Customize colors, fonts, and layout
-- Add new CSS classes as needed
-
-### Adding New Data
-- Replace `anime.csv` with your dataset
-- Update column names in the code if needed
-- Ensure data format compatibility
-
-## 📁 Project Structure
-
-```
-Anime-Data-Analysis/
-├── app.py                 # Main Streamlit application
-├── anime.csv              # Anime dataset
-├── requirements.txt       # Python dependencies
-├── run_app.bat           # Windows setup script
-├── run_app.sh            # Unix/Linux/Mac setup script
-├── setup_environment.py  # Python setup script
-├── eda.ipynb             # Original Jupyter notebook
-├── rating_joined.ipynb   # Rating analysis notebook
-├── Insights.txt          # Key insights document
-└── README.md             # This file
-```
-
-## 🔧 Troubleshooting
-
-### Common Issues
-
-1. **Python not found**:
-   - Ensure Python is installed and in your PATH
-   - Try using `python3` instead of `python`
-
-2. **Port already in use**:
-   - Streamlit will automatically use the next available port
-   - Check the terminal output for the correct URL
-
-3. **Dependencies installation fails**:
-   - Update pip: `pip install --upgrade pip`
-   - Try installing packages individually
-   - Check your internet connection
-
-4. **Data loading errors**:
-   - Ensure `anime.csv` is in the same directory as `app.py`
-   - Check file permissions and format
-
-### Getting Help
-
-- Check the terminal output for error messages
-- Verify all dependencies are installed correctly
-- Ensure your virtual environment is activated
-
-## 📈 Future Enhancements
-
-- [ ] User authentication and personalization
-- [ ] Advanced filtering and search capabilities
-- [ ] Export functionality for charts and data
-- [ ] Real-time data updates
-- [ ] Machine learning recommendations
-- [ ] Mobile-responsive design improvements
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 🙏 Acknowledgments
-
-- Streamlit team for the amazing framework
-- Plotly for interactive visualizations
-- The anime community for the dataset
-
----
-
-**Happy Analyzing! 🎌📊**
+- Official MAL API usage is reserved for anime metadata in this project.
+- Public user crawling is intentionally separated from the official API track.
+- Raw image assets should live in object storage, with image manifests stored alongside the raw ingestion metadata.
+- Local bronze-style paths in `data/bronze/` are the pre-GCS landing pattern.
+- Public user joins currently rely on `username`.
+- Public reviews join to anime metadata via `anime_id` and to public users via `username`.

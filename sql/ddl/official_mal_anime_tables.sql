@@ -1,0 +1,1 @@
+-- Placeholder DDL for official MAL anime metadata tables.

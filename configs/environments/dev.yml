@@ -1,0 +1,8 @@
+environment:
+  name: dev
+  local_mode: true
+
+cloud:
+  provider: aws
+  object_storage_bucket: replace-me
+  warehouse: replace-me

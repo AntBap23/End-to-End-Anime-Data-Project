@@ -1,0 +1,17 @@
+source:
+  name: public_mal
+  base_url: https://myanimelist.net
+
+discovery:
+  review_pages: 10
+  forum_pages: 2
+
+collection:
+  list_status: 7
+  page_size: 300
+  max_offsets_per_user: 20
+  max_users_per_run: 500
+
+state:
+  backend: sqlite
+  sqlite_path: data/crawl_state/public_mal_collector.sqlite

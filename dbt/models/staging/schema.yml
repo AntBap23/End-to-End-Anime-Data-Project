@@ -1,0 +1,8 @@
+version: 2
+
+models:
+  - name: stg_official_mal_anime
+    description: Placeholder staging model for official MAL anime metadata.
+
+  - name: stg_public_mal_user_animelist
+    description: Placeholder staging model for public MAL user list data.
