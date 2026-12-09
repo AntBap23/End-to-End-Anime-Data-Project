@@ -1,13 +1,16 @@
 # End-to-End Anime Data Platform
 
-Cloud-oriented end-to-end data engineering project for ingesting, storing, modeling, and serving anime data from MyAnimeList.
+A Python data engineering project that separates **official MyAnimeList metadata ingestion** from **public user and review collection**. It develops a layered data path from source extraction to raw landing, normalized entities, and analytical marts.
 
-The project now follows a split-source strategy:
+## Engineering highlights
 
-- `anime metadata`: official MyAnimeList API
-- `user data`: separate public MyAnimeList web crawl
+- Separate source adapters keep API and public-page collection concerns explicit.
+- SQLite-backed crawl state supports resume, deduplication, and failure tracking.
+- Bronze/silver/gold conventions define the path from raw extracts to analytical products.
+- SQL and dbt assets describe marketing and data-science consumers.
+- Local storage is the current validation path; cloud deployment remains an integration step.
 
-That separation is intentional. The official API is the clean path for anime metadata, while user-domain collection is treated as a distinct crawl workflow with its own operational considerations.
+Start with [architecture](docs/architecture.md), [ingestion scripts](scripts/), and [the source package](src/anime_data_platform/). Some silver/gold, orchestration, and infrastructure work remains planned; the repository should not be read as evidence of an operating cloud deployment.
 
 ## Project Goals
 
@@ -21,9 +24,9 @@ That separation is intentional. The official API is the clean path for anime met
 - support future machine learning feature development and dashboarding use cases
 - keep the project ready for cloud storage, orchestration, and infrastructure-as-code
 
-## Recommended Initial Cloud Pattern
+## Cloud Architecture Direction
 
-For a practical first version, this is the stack I recommend:
+The documented cloud direction is:
 
 - object storage: GCS
 - warehouse: BigQuery
@@ -89,7 +92,7 @@ For now, local validation lands raw artifacts into `data/bronze/` using the same
 
 This repo currently provides:
 
-- a production-style folder layout
+- a layered ingestion and analytics folder layout
 - a runnable official MAL anime metadata extraction path across multiple ranking slices
 - a separate public-user crawl scaffold for MAL user pages
 - raw public review ingestion from MAL review listings
